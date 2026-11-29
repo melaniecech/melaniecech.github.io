@@ -1,0 +1,158 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #121213;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+}
+
+header {
+    padding: 25px;
+    border-bottom: 1px solid #3a3a3c;
+}
+
+h1 {
+    font-size: 38px;
+    letter-spacing: 5px;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 10px;
+}
+
+main {
+    padding: 25px 10px;
+}
+
+#message {
+    min-height: 30px;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.board {
+    display: grid;
+    grid-template-rows: repeat(6, 1fr);
+    gap: 5px;
+    width: 300px;
+    margin: 0 auto 25px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+}
+
+.tile {
+    width: 55px;
+    height: 55px;
+    border: 2px solid #3a3a3c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.correct {
+    background-color: #538d4e;
+    border-color: #538d4e;
+}
+
+.present {
+    background-color: #b59f3b;
+    border-color: #b59f3b;
+}
+
+.absent {
+    background-color: #3a3a3c;
+    border-color: #3a3a3c;
+}
+
+.keyboard {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.key-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.key {
+    background-color: #818384;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    min-width: 30px;
+    height: 48px;
+    padding: 0 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.key:hover {
+    background-color: #aaa;
+}
+
+.key.correct {
+    background-color: #538d4e;
+}
+
+.key.present {
+    background-color: #b59f3b;
+}
+
+.key.absent {
+    background-color: #3a3a3c;
+}
+
+#restart {
+    margin-top: 25px;
+    padding: 12px 25px;
+    background-color: #538d4e;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#restart:hover {
+    background-color: #65a65e;
+}
+
+footer {
+    margin-top: 30px;
+    padding: 20px;
+    color: #777;
+}
+
+@media (max-width: 400px) {
+    .board {
+        width: 280px;
+    }
+
+    .tile {
+        width: 52px;
+        height: 52px;
+    }
+
+    .key {
+        min-width: 25px;
+        padding: 0 5px;
+        font-size: 12px;
+    }
+}
