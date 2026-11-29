@@ -1,200 +1,178 @@
 
-const words = [
-    "APPLE", "BRAIN", "CHAIR", "DREAM",
-    "EARTH", "FLAME", "GRAPE", "HOUSE",
-    "JUICE", "LEMON", "MUSIC", "NIGHT",
-    "OCEAN", "PLANT", "QUEEN", "RIVER",
-    "SMILE", "TABLE", "WATER", "ZEBRA"
-];
-
-let answer;
-let currentRow = 0;
-let currentGuess = "";
-let gameOver = false;
-
-const board = document.getElementById("board");
-const keyboard = document.getElementById("keyboard");
-const message = document.getElementById("message");
-
-const keys = [
-    "QWERTYUIOP",
-    "ASDFGHJKL",
-    "ZXCVBNM"
-];
-
-function startGame() {
-    answer = words[Math.floor(Math.random() * words.length)];
-    currentRow = 0;
-    currentGuess = "";
-    gameOver = false;
-
-    message.textContent = "";
-    board.innerHTML = "";
-    keyboard.innerHTML = "";
-
-    for (let i = 0; i < 6; i++) {
-        const row = document.createElement("div");
-        row.className = "row";
-
-        for (let j = 0; j < 5; j++) {
-            const tile = document.createElement("div");
-            tile.className = "tile";
-            tile.id = `tile-${i}-${j}`;
-            row.appendChild(tile);
-        }
-
-        board.appendChild(row);
-    }
-
-    keys.forEach((keyRow, index) => {
-        const row = document.createElement("div");
-        row.className = "key-row";
-
-        if (index === 2) {
-            row.appendChild(createKey("ENTER"));
-        }
-
-        for (const letter of keyRow) {
-            row.appendChild(createKey(letter));
-        }
-
-        if (index === 2) {
-            row.appendChild(createKey("⌫"));
-        }
-
-        keyboard.appendChild(row);
-    });
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-function createKey(letter) {
-    const button = document.createElement("button");
-    button.className = "key";
-    button.textContent = letter;
-
-    button.addEventListener("click", () => {
-        handleInput(letter);
-    });
-
-    return button;
+body {
+    font-family: Arial, sans-serif;
+    background: #10101c;
+    color: white;
+    min-height: 100vh;
+    text-align: center;
+    padding: 30px 15px;
 }
 
-function handleInput(key) {
-    if (gameOver) return;
-
-    if (key === "ENTER") {
-        submitGuess();
-    } else if (key === "⌫" || key === "BACKSPACE") {
-        currentGuess = currentGuess.slice(0, -1);
-    } else if (/^[A-Z]$/.test(key) && currentGuess.length < 5) {
-        currentGuess += key;
-    }
-
-    updateBoard();
+.container {
+    max-width: 650px;
+    margin: auto;
 }
 
-function updateBoard() {
-    for (let i = 0; i < 5; i++) {
-        const tile = document.getElementById(
-            `tile-${currentRow}-${i}`
-        );
-
-        tile.textContent = currentGuess[i] || "";
-    }
+header {
+    margin-bottom: 30px;
 }
 
-function submitGuess() {
-    if (currentGuess.length !== 5) {
-        message.textContent = "Enter a 5-letter word!";
-        return;
-    }
-
-    if (!words.includes(currentGuess)) {
-        message.textContent = "Word not in the word list!";
-        return;
-    }
-
-    const letterCounts = {};
-
-    for (const letter of answer) {
-        letterCounts[letter] = (letterCounts[letter] || 0) + 1;
-    }
-
-    const results = Array(5).fill("absent");
-
-    // First check correct positions.
-    for (let i = 0; i < 5; i++) {
-        if (currentGuess[i] === answer[i]) {
-            results[i] = "correct";
-            letterCounts[currentGuess[i]]--;
-        }
-    }
-
-    // Then check letters in the wrong positions.
-    for (let i = 0; i < 5; i++) {
-        if (results[i] === "correct") continue;
-
-        const letter = currentGuess[i];
-
-        if (letterCounts[letter] > 0) {
-            results[i] = "present";
-            letterCounts[letter]--;
-        }
-    }
-
-    for (let i = 0; i < 5; i++) {
-        const tile = document.getElementById(
-            `tile-${currentRow}-${i}`
-        );
-
-        tile.classList.add(results[i]);
-
-        const key = [...document.querySelectorAll(".key")]
-            .find(button => button.textContent === currentGuess[i]);
-
-        if (key) {
-            const priority = {
-                absent: 1,
-                present: 2,
-                correct: 3
-            };
-
-            const oldStatus = ["correct", "present", "absent"]
-                .find(status => key.classList.contains(status));
-
-            if (!oldStatus || priority[results[i]] > priority[oldStatus]) {
-                key.classList.remove("correct", "present", "absent");
-                key.classList.add(results[i]);
-            }
-        }
-    }
-
-    if (currentGuess === answer) {
-        message.textContent = "🎉 Congratulations! You won!";
-        gameOver = true;
-        return;
-    }
-
-    currentRow++;
-    currentGuess = "";
-
-    if (currentRow === 6) {
-        message.textContent = `Game over! The word was ${answer}.`;
-        gameOver = true;
-    } else {
-        message.textContent = "Try again!";
-    }
+header h1 {
+    color: #a78bfa;
+    font-size: 42px;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
 }
 
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        handleInput("ENTER");
-    } else if (event.key === "Backspace") {
-        handleInput("BACKSPACE");
-    } else if (/^[a-zA-Z]$/.test(event.key)) {
-        handleInput(event.key.toUpperCase());
+header p {
+    color: #aaa;
+}
+
+.instructions,
+.game {
+    background: #1b1b2d;
+    border: 1px solid #343450;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.instructions h2,
+.game h2 {
+    color: #a78bfa;
+    margin-bottom: 15px;
+}
+
+.instructions p {
+    margin: 9px;
+    color: #ddd;
+}
+
+.green {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.yellow {
+    color: #facc15;
+    font-weight: bold;
+}
+
+#guess {
+    display: block;
+    width: 220px;
+    margin: 20px auto;
+    padding: 15px;
+    font-size: 30px;
+    text-align: center;
+    letter-spacing: 10px;
+    color: white;
+    background: #10101c;
+    border: 2px solid #a78bfa;
+    border-radius: 8px;
+    outline: none;
+}
+
+button {
+    background: #8b5cf6;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 13px 25px;
+    margin: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #6d28d9;
+    transform: translateY(-2px);
+}
+
+#message {
+    margin: 20px;
+    min-height: 24px;
+    color: #a78bfa;
+    font-weight: bold;
+}
+
+.game h3 {
+    margin: 20px;
+    color: #ddd;
+}
+
+#attempts {
+    color: #facc15;
+}
+
+#history {
+    margin-top: 20px;
+}
+
+.history-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    background: #27273b;
+    margin: 8px auto;
+    padding: 12px;
+    border-radius: 7px;
+    max-width: 350px;
+}
+
+.digit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: bold;
+    background: #3f3f55;
+}
+
+.digit.green {
+    background: #15803d;
+    color: white;
+}
+
+.digit.yellow {
+    background: #a16207;
+    color: white;
+}
+
+#restart {
+    background: #374151;
+    margin-top: 20px;
+}
+
+#restart:hover {
+    background: #4b5563;
+}
+
+footer {
+    color: #777;
+    font-size: 12px;
+    margin-top: 30px;
+}
+
+@media (max-width: 500px) {
+    header h1 {
+        font-size: 30px;
     }
-});
 
-document.getElementById("restart").addEventListener("click", startGame);
-
-startGame();
+    .instructions,
+    .game {
+        padding: 18px 10px;
+    }
+}
