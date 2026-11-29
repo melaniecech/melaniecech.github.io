@@ -4,29 +4,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wordle Game</title>
+    <title>Codebreaker - Number Puzzle</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>WORDLE</h1>
-        <p>Guess the hidden 5-letter word!</p>
-    </header>
+    <div class="container">
 
-    <main>
-        <div id="message"></div>
+        <header>
+            <h1>CODEBREAKER</h1>
+            <p>Crack the secret code!</p>
+        </header>
 
-        <div id="board" class="board"></div>
+        <section class="instructions">
+            <h2>How to play</h2>
+            <p>Guess the secret 4-digit code.</p>
+            <p><span class="green">Green</span> = Correct position</p>
+            <p><span class="yellow">Yellow</span> = Wrong position</p>
+            <p>You have 8 attempts to win!</p>
+        </section>
 
-        <div id="keyboard" class="keyboard"></div>
+        <div class="game">
+            <h2>Enter your code</h2>
 
-        <button id="restart">New Game</button>
-    </main>
+            <input
+                type="text"
+                id="guess"
+                maxlength="4"
+                placeholder="0000"
+                inputmode="numeric"
+                autocomplete="off"
+            >
 
-    <footer>
-        <p>Made with ❤️ using HTML, CSS and JavaScript</p>
-    </footer>
+            <button id="submit">CHECK CODE</button>
+
+            <p id="message">Good luck!</p>
+
+            <h3>Attempts remaining: <span id="attempts">8</span></h3>
+
+            <div id="history"></div>
+
+            <button id="restart">NEW GAME</button>
+        </div>
+
+        <footer>
+            <p>CODEBREAKER | Created with HTML, CSS & JavaScript</p>
+        </footer>
+
+    </div>
 
     <script src="script.js"></script>
 </body>
