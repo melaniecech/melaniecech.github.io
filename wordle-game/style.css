@@ -1,158 +1,139 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+let secretCode = "";
+let attempts = 8;
+let gameFinished = false;
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #121213;
-    color: white;
-    text-align: center;
-    min-height: 100vh;
-}
+const guessInput = document.getElementById("guess");
+const submitButton = document.getElementById("submit");
+const message = document.getElementById("message");
+const attemptsDisplay = document.getElementById("attempts");
+const history = document.getElementById("history");
 
-header {
-    padding: 25px;
-    border-bottom: 1px solid #3a3a3c;
-}
+function generateCode() {
+    // Generate four different random digits.
+    const digits = [];
 
-h1 {
-    font-size: 38px;
-    letter-spacing: 5px;
-}
+    while (digits.length < 4) {
+        const digit = Math.floor(Math.random() * 10).toString();
 
-header p {
-    color: #aaa;
-    margin-top: 10px;
-}
-
-main {
-    padding: 25px 10px;
-}
-
-#message {
-    min-height: 30px;
-    margin-bottom: 15px;
-    font-weight: bold;
-}
-
-.board {
-    display: grid;
-    grid-template-rows: repeat(6, 1fr);
-    gap: 5px;
-    width: 300px;
-    margin: 0 auto 25px;
-}
-
-.row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
-}
-
-.tile {
-    width: 55px;
-    height: 55px;
-    border: 2px solid #3a3a3c;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 25px;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-.correct {
-    background-color: #538d4e;
-    border-color: #538d4e;
-}
-
-.present {
-    background-color: #b59f3b;
-    border-color: #b59f3b;
-}
-
-.absent {
-    background-color: #3a3a3c;
-    border-color: #3a3a3c;
-}
-
-.keyboard {
-    max-width: 500px;
-    margin: 0 auto;
-}
-
-.key-row {
-    display: flex;
-    justify-content: center;
-    gap: 5px;
-    margin-bottom: 8px;
-}
-
-.key {
-    background-color: #818384;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    min-width: 30px;
-    height: 48px;
-    padding: 0 8px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.key:hover {
-    background-color: #aaa;
-}
-
-.key.correct {
-    background-color: #538d4e;
-}
-
-.key.present {
-    background-color: #b59f3b;
-}
-
-.key.absent {
-    background-color: #3a3a3c;
-}
-
-#restart {
-    margin-top: 25px;
-    padding: 12px 25px;
-    background-color: #538d4e;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-#restart:hover {
-    background-color: #65a65e;
-}
-
-footer {
-    margin-top: 30px;
-    padding: 20px;
-    color: #777;
-}
-
-@media (max-width: 400px) {
-    .board {
-        width: 280px;
+        if (!digits.includes(digit)) {
+            digits.push(digit);
+        }
     }
 
-    .tile {
-        width: 52px;
-        height: 52px;
+    return digits.join("");
+}
+
+function startGame() {
+    secretCode = generateCode();
+    attempts = 8;
+    gameFinished = false;
+
+    attemptsDisplay.textContent = attempts;
+    message.textContent = "Good luck! Crack the code.";
+    history.innerHTML = "";
+    guessInput.value = "";
+
+    guessInput.disabled = false;
+    submitButton.disabled = false;
+
+    guessInput.focus();
+}
+
+function checkGuess() {
+    if (gameFinished) return;
+
+    const guess = guessInput.value.trim();
+
+    if (!/^\d{4}$/.test(guess)) {
+        message.textContent = "Please enter exactly 4 digits!";
+        return;
     }
 
-    .key {
-        min-width: 25px;
-        padding: 0 5px;
-        font-size: 12px;
+    if (new Set(guess).size !== 4) {
+        message.textContent = "Use four different digits!";
+        return;
     }
+
+    attempts--;
+
+    let correct = 0;
+    let misplaced = 0;
+
+    // Count correctly positioned digits.
+    for (let i = 0; i < 4; i++) {
+        if (guess[i] === secretCode[i]) {
+            correct++;
+        }
+    }
+
+    // Count digits present in the code.
+    for (const digit of guess) {
+        if (secretCode.includes(digit)) {
+            misplaced++;
+        }
+    }
+
+    misplaced -= correct;
+
+    // Display the guess and feedback.
+    const row = document.createElement("div");
+    row.className = "history-row";
+
+    for (let i = 0; i < 4; i++) {
+        const digit = document.createElement("span");
+        digit.className = "digit";
+        digit.textContent = guess[i];
+
+        if (guess[i] === secretCode[i]) {
+            digit.classList.add("green");
+        } else if (secretCode.includes(guess[i])) {
+            digit.classList.add("yellow");
+        }
+
+        row.appendChild(digit);
+    }
+
+    const feedback = document.createElement("span");
+    feedback.textContent =
+        `${correct} correct, ${misplaced} misplaced`;
+
+    row.appendChild(feedback);
+    history.prepend(row);
+
+    attemptsDisplay.textContent = attempts;
+    guessInput.value = "";
+
+    if (correct === 4) {
+        message.textContent = "🎉 Amazing! You cracked the code!";
+        finishGame();
+    } else if (attempts === 0) {
+        message.textContent =
+            `Game over! The secret code was ${secretCode}.`;
+        finishGame();
+    } else {
+        message.textContent =
+            `Good try! ${correct} correct and ${misplaced} misplaced.`;
+    }
+
+    guessInput.focus();
 }
+
+function finishGame() {
+    gameFinished = true;
+    guessInput.disabled = true;
+    submitButton.disabled = true;
+}
+
+submitButton.addEventListener("click", checkGuess);
+
+guessInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        checkGuess();
+    }
+});
+
+document.getElementById("restart").addEventListener("click", startGame);
+
+// Start the first game.
+startGame();
