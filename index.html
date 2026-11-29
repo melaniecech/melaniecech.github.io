@@ -1,1 +1,391 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>WORDLE</h1>
+        <p>Guess the hidden 5-letter word!</p>
+    </header>
+
+    <main>
+        <div id="message"></div>
+
+        <div id="board" class="board"></div>
+
+        <div id="keyboard" class="keyboard"></div>
+
+        <button id="restart">New Game</button>
+    </main>
+
+    <footer>
+        <p>Made with ❤️ using HTML, CSS and JavaScript</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #121213;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+}
+
+header {
+    padding: 25px;
+    border-bottom: 1px solid #3a3a3c;
+}
+
+h1 {
+    font-size: 38px;
+    letter-spacing: 5px;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 10px;
+}
+
+main {
+    padding: 25px 10px;
+}
+
+#message {
+    min-height: 30px;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.board {
+    display: grid;
+    grid-template-rows: repeat(6, 1fr);
+    gap: 5px;
+    width: 300px;
+    margin: 0 auto 25px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+}
+
+.tile {
+    width: 55px;
+    height: 55px;
+    border: 2px solid #3a3a3c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.correct {
+    background-color: #538d4e;
+    border-color: #538d4e;
+}
+
+.present {
+    background-color: #b59f3b;
+    border-color: #b59f3b;
+}
+
+.absent {
+    background-color: #3a3a3c;
+    border-color: #3a3a3c;
+}
+
+.keyboard {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.key-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.key {
+    background-color: #818384;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    min-width: 30px;
+    height: 48px;
+    padding: 0 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.key:hover {
+    background-color: #aaa;
+}
+
+.key.correct {
+    background-color: #538d4e;
+}
+
+.key.present {
+    background-color: #b59f3b;
+}
+
+.key.absent {
+    background-color: #3a3a3c;
+}
+
+#restart {
+    margin-top: 25px;
+    padding: 12px 25px;
+    background-color: #538d4e;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#restart:hover {
+    background-color: #65a65e;
+}
+
+footer {
+    margin-top: 30px;
+    padding: 20px;
+    color: #777;
+}
+
+@media (max-width: 400px) {
+    .board {
+        width: 280px;
+    }
+
+    .tile {
+        width: 52px;
+        height: 52px;
+    }
+
+    .key {
+        min-width: 25px;
+        padding: 0 5px;
+        font-size: 12px;
+    }
+}
+
+const words = [
+    "APPLE", "BRAIN", "CHAIR", "DREAM",
+    "EARTH", "FLAME", "GRAPE", "HOUSE",
+    "JUICE", "LEMON", "MUSIC", "NIGHT",
+    "OCEAN", "PLANT", "QUEEN", "RIVER",
+    "SMILE", "TABLE", "WATER", "ZEBRA"
+];
+
+let answer;
+let currentRow = 0;
+let currentGuess = "";
+let gameOver = false;
+
+const board = document.getElementById("board");
+const keyboard = document.getElementById("keyboard");
+const message = document.getElementById("message");
+
+const keys = [
+    "QWERTYUIOP",
+    "ASDFGHJKL",
+    "ZXCVBNM"
+];
+
+function startGame() {
+    answer = words[Math.floor(Math.random() * words.length)];
+    currentRow = 0;
+    currentGuess = "";
+    gameOver = false;
+
+    message.textContent = "";
+    board.innerHTML = "";
+    keyboard.innerHTML = "";
+
+    for (let i = 0; i < 6; i++) {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        for (let j = 0; j < 5; j++) {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            tile.id = `tile-${i}-${j}`;
+            row.appendChild(tile);
+        }
+
+        board.appendChild(row);
+    }
+
+    keys.forEach((keyRow, index) => {
+        const row = document.createElement("div");
+        row.className = "key-row";
+
+        if (index === 2) {
+            row.appendChild(createKey("ENTER"));
+        }
+
+        for (const letter of keyRow) {
+            row.appendChild(createKey(letter));
+        }
+
+        if (index === 2) {
+            row.appendChild(createKey("⌫"));
+        }
+
+        keyboard.appendChild(row);
+    });
+}
+
+function createKey(letter) {
+    const button = document.createElement("button");
+    button.className = "key";
+    button.textContent = letter;
+
+    button.addEventListener("click", () => {
+        handleInput(letter);
+    });
+
+    return button;
+}
+
+function handleInput(key) {
+    if (gameOver) return;
+
+    if (key === "ENTER") {
+        submitGuess();
+    } else if (key === "⌫" || key === "BACKSPACE") {
+        currentGuess = currentGuess.slice(0, -1);
+    } else if (/^[A-Z]$/.test(key) && currentGuess.length < 5) {
+        currentGuess += key;
+    }
+
+    updateBoard();
+}
+
+function updateBoard() {
+    for (let i = 0; i < 5; i++) {
+        const tile = document.getElementById(
+            `tile-${currentRow}-${i}`
+        );
+
+        tile.textContent = currentGuess[i] || "";
+    }
+}
+
+function submitGuess() {
+    if (currentGuess.length !== 5) {
+        message.textContent = "Enter a 5-letter word!";
+        return;
+    }
+
+    if (!words.includes(currentGuess)) {
+        message.textContent = "Word not in the word list!";
+        return;
+    }
+
+    const letterCounts = {};
+
+    for (const letter of answer) {
+        letterCounts[letter] = (letterCounts[letter] || 0) + 1;
+    }
+
+    const results = Array(5).fill("absent");
+
+    // First check correct positions.
+    for (let i = 0; i < 5; i++) {
+        if (currentGuess[i] === answer[i]) {
+            results[i] = "correct";
+            letterCounts[currentGuess[i]]--;
+        }
+    }
+
+    // Then check letters in the wrong positions.
+    for (let i = 0; i < 5; i++) {
+        if (results[i] === "correct") continue;
+
+        const letter = currentGuess[i];
+
+        if (letterCounts[letter] > 0) {
+            results[i] = "present";
+            letterCounts[letter]--;
+        }
+    }
+
+    for (let i = 0; i < 5; i++) {
+        const tile = document.getElementById(
+            `tile-${currentRow}-${i}`
+        );
+
+        tile.classList.add(results[i]);
+
+        const key = [...document.querySelectorAll(".key")]
+            .find(button => button.textContent === currentGuess[i]);
+
+        if (key) {
+            const priority = {
+                absent: 1,
+                present: 2,
+                correct: 3
+            };
+
+            const oldStatus = ["correct", "present", "absent"]
+                .find(status => key.classList.contains(status));
+
+            if (!oldStatus || priority[results[i]] > priority[oldStatus]) {
+                key.classList.remove("correct", "present", "absent");
+                key.classList.add(results[i]);
+            }
+        }
+    }
+
+    if (currentGuess === answer) {
+        message.textContent = "🎉 Congratulations! You won!";
+        gameOver = true;
+        return;
+    }
+
+    currentRow++;
+    currentGuess = "";
+
+    if (currentRow === 6) {
+        message.textContent = `Game over! The word was ${answer}.`;
+        gameOver = true;
+    } else {
+        message.textContent = "Try again!";
+    }
+}
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        handleInput("ENTER");
+    } else if (event.key === "Backspace") {
+        handleInput("BACKSPACE");
+    } else if (/^[a-zA-Z]$/.test(event.key)) {
+        handleInput(event.key.toUpperCase());
+    }
+});
+
+document.getElementById("restart").addEventListener("click", startGame);
+
+startGame();
